@@ -65,7 +65,7 @@ import { SessionAuthentication } from "@executor-js/hosted-server/auth";
 import { urlPolicyConfig } from "@executor-js/utils/url-policy";
 import { Config, Context, Effect, Layer, Option, Redacted, Ref, Schema, type Scope } from "effect";
 import { SqlClient } from "effect/sql";
-import { appUiBaseUrl } from "../contracts/config.ts";
+import { appUiBaseUrl, appUiAliases } from "../contracts/config.ts";
 
 const organizationOf = (owner: string) =>
   owner.startsWith("organization:") ? owner.slice("organization:".length) : owner;
@@ -118,7 +118,8 @@ export const selfHostAppsHost =
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
       const origin = (yield* authSettings).url;
-      const addresses = appAddresses(origin, yield* appUiBaseUrl(origin));
+      const appBase = yield* appUiBaseUrl(origin);
+      const addresses = appAddresses(origin, appBase, yield* appUiAliases(origin, appBase));
       const rules = hostedAppsHostAccountRules(sql);
       const doorbell = makeDoorbell();
       const links = yield* makeNewFormatAccounts({

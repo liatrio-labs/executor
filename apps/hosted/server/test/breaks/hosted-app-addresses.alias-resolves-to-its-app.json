@@ -1,0 +1,4 @@
+{
+  "fails": "assertion",
+  "why": "If an alias is looked up by app slug alone, an app of the same slug in a second organization takes the first organization's alias as its address."
+}

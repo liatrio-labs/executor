@@ -10,6 +10,10 @@ export const meanings: Readonly<Record<string, string>> = {
   EXECUTOR_ANALYTICS_TEST_PORT: "Routes usage analytics to a local listener when `NODE_ENV=test`.",
   EXECUTOR_APPS_ALLOW_PRIVATE_FETCH:
     "Allows app code to send requests to private network destinations.",
+  EXECUTOR_APP_UI_ALIASES:
+    "Gives app pages short aliases, as `alias=organization/app` separated by commas or spaces. Needs EXECUTOR_APP_UI_ALIAS_BASE_URL.",
+  EXECUTOR_APP_UI_ALIAS_BASE_URL:
+    "Sets the base for app page aliases. Each alias is served at `<alias>.<base>` and becomes the page's address.",
   EXECUTOR_APP_UI_BASE_URL:
     "Sets the base for isolated app UI origins. Localhost derives it from the dashboard origin.",
   EXECUTOR_APP_WORKERS: "Limits the number of app and app-data workers kept loaded.",
