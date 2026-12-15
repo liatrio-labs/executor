@@ -1056,6 +1056,18 @@ export const invariants = {
       "lab starts Cloud only as local development on loopback; production and deployed stages cannot be started by a test, so their limit cannot be reached through an endpoint.",
     imports: ["../src/infrastructure/stage.ts", "alchemy/Stage"],
   },
+  "hosted-app-page-alias-resolves-to-its-app": {
+    file: "apps/hosted/server/test/app-addresses.test.ts",
+    rule: "A host <alias>.<alias base> resolves to the one organization and app the operator gave that alias, and becomes that page's address; the page still serves its nested address, serves no other app's alias, and an unknown alias or a deeper name under the alias base resolves to no app and never reaches the dashboard.",
+    whyNoSurface:
+      "Aliases need DNS and a certificate for a second base, which the journeys cannot provide: they serve self-host on localhost, where only the derived app base exists.",
+    imports: [
+      "../src/implementation/app-addresses.ts",
+      "../src/contracts/app-ui.ts",
+      "../src/contracts/organization.ts",
+      "@executor-js/sdk/core",
+    ],
+  },
   "hosted-tool-call-log-writes-calls-together": {
     file: "apps/hosted/server/test/tool-call-log-batch.test.ts",
     rule: "The tool calls a request logs while one of its log writes is under way wait and go together in the next write, at most the insert's row limit per write; every call is written exactly once and in order, gets the ID the write returned for it or none, and a call logged after the writes finish starts a new one.",

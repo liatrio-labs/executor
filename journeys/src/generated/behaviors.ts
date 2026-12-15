@@ -82,6 +82,7 @@ export const behaviorIds = [
   "apps.app-ui/no-app-domain",
   "apps.app-ui/not-deployed",
   "apps.app-ui/open-page",
+  "apps.app-ui/page-alias",
   "apps.app-ui/page-follows-deploys",
   "apps.browse-apps/api-list",
   "apps.browse-apps/cli-list",

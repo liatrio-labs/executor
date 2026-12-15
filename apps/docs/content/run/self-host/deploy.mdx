@@ -83,6 +83,17 @@ EXECUTOR_APP_UI_BASE_URL=https://apps.example.net
 With `EXECUTOR_APP_UI_BASE_URL=https://apps.example.net`, Executor serves each app page at `<app-slug>.<organization-slug>.apps.example.net` (two labels before the configured base). For the default `executor` organization, configure wildcard DNS and a matching TLS certificate for `*.executor.apps.example.net` (a wildcard certificate for `*.apps.example.net` alone does not cover two subdomain levels). Preserve the requested `Host` header when forwarding to the container's configured `PORT` (default `4400`). Each slug can be at most 63 characters, and the whole hostname can be at most 253 characters. On `localhost` or `127.0.0.1`, a localhost app base is derived automatically.
 
 
+### Short aliases for app pages
+
+To give pages short names of your own, set `EXECUTOR_APP_UI_ALIAS_BASE_URL` to a second bare HTTPS origin and list each alias in `EXECUTOR_APP_UI_ALIASES` as `alias=organization/app`, separated by commas or spaces:
+
+```bash
+EXECUTOR_APP_UI_ALIAS_BASE_URL=https://pages.example.org
+EXECUTOR_APP_UI_ALIASES=website=executor/acme-website,home=executor/acme-home
+```
+
+Executor then serves the `acme-website` app of the `executor` organization at `https://website.pages.example.org` as well. That alias becomes the page's address: `appUi.location` returns it, and signing in returns there. The nested address keeps working, with its own sign-in. An alias is one label below its base, so wildcard DNS and a certificate for `*.pages.example.org` cover every alias. Forward the `Host` header as for app pages. Both settings go together and need `EXECUTOR_APP_UI_BASE_URL`. The alias base must not be, contain or sit under the app base or the dashboard's host. Each alias names one app, and each app has at most one alias. An invalid value prevents Self-host from starting. An unknown alias answers 404.
+
 A page with its own `ui/vite.config.ts` is built on the server only by the Bun entry, in a sandbox that needs Linux 6.7 or later (Landlock ABI 4) to keep a build's network to the package registry. On an older kernel, and in the Docker image, nothing is built: the deploy answers `PageNotBuilt`, Executor's log says why, and the page must be deployed already built (the `executor` CLI builds it on your machine).
 
 ## New-format apps and `EXECUTOR_APPS_PLATFORM`

@@ -18,6 +18,8 @@ const cloudAppDomain =
   "needs control of Cloud's app domain while it is still being prepared; the lab's Cloud has no stand-in for the step that prepares an app's domain";
 const selfHostAppDomain =
   "needs a self-host server on an origin that is not localhost and has no EXECUTOR_APP_UI_BASE_URL; the journeys serve self-host on localhost, where it always derives an app domain";
+const selfHostAppAlias =
+  "needs a self-host server whose app page aliases (EXECUTOR_APP_UI_ALIAS_BASE_URL) resolve and have a certificate; the journeys serve self-host on localhost, where only the derived app base exists; resolution, the canonical address and sign-in acceptance are proven by the hosted app addresses invariant instead";
 const selfHostPublishing =
   "map and product disagree: self-host reads published apps from the public registry and has no registry of its own, so Publish is disabled with Publishing is not available on this server. for every person (packages/sdk/src/implementation/registry.ts answers publishing: false); no listing can be published, refused or limited to admins on self-host";
 const unknownSkill =
@@ -105,6 +107,7 @@ export const hostedAppsBlocked: ReadonlyArray<Blocked> = [
   ]),
   ...on("cloud-web", cloudAppDomain, ["apps.app-ui/domain-being-prepared"]),
   ...on("self-host-web", selfHostAppDomain, ["apps.app-ui/no-app-domain"]),
+  ...on("self-host-web", selfHostAppAlias, ["apps.app-ui/page-alias"]),
   ...on("cloud-web", backgroundRegistration, [
     "automation.webhooks/list-subscriptions",
     "automation.webhooks/configure",

@@ -57,7 +57,7 @@ import {
   serverIdentityResponse,
 } from "@executor-js/utils/server-identity";
 import { HttpApiBuilder } from "effect/http-api";
-import { appUiBaseUrl } from "../contracts/config.ts";
+import { appUiBaseUrl, appUiAliases } from "../contracts/config.ts";
 import { catalogFeedSetting } from "@executor-js/catalog/contracts";
 import { type HostEgress } from "@executor-js/utils/url-policy";
 import { Config, Effect, Layer, Option, Queue } from "effect";
@@ -146,7 +146,8 @@ export const selfHostRouteMap = <DashboardE, DashboardR>(options: {
       origin: auth.origin,
       oauthRedirectUri: Option.getOrUndefined((yield* authSettings).oauthRedirectUri),
     });
-    const addresses = appAddresses(auth.origin, yield* appUiBaseUrl(auth.origin));
+    const appBase = yield* appUiBaseUrl(auth.origin);
+    const addresses = appAddresses(auth.origin, appBase, yield* appUiAliases(auth.origin, appBase));
     const executor = yield* Effect.flatten(HostedExecutor).pipe(Effect.provide(executorServices));
     const appUi = hostedAppUi(addresses, undefined, options.appsHost?.ui(executor));
     const appView = Layer.succeed(

@@ -100,6 +100,15 @@ export const feature: Feature = {
       surfaces: ["self-host-web"],
     },
     {
+      id: "page-alias",
+      outcome: "works",
+      observed:
+        "On a self-hosted server with app page aliases, Open app opens the page at its short alias address, signed in there.",
+      proof:
+        "The alias address shows that app's page, its nested address still opens it, and no other app's page answers on that alias.",
+      surfaces: ["self-host-web"],
+    },
+    {
       id: "domain-being-prepared",
       outcome: "fails",
       observed:

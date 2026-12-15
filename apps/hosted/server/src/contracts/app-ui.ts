@@ -50,6 +50,22 @@ export const AppUiHostnameLabel = Schema.String.check(
   Schema.isMaxLength(63),
   Schema.isPattern(/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u),
 ).pipe(Schema.brand("AppUiHostnameLabel"));
+/**
+ * Short names an operator gives app pages, on a base of their own: the page of `app` in
+ * `organization` is also served at `https://<alias>.<base>`, and that becomes its canonical address.
+ * The nested `<app>.<organization>.<app base>` address keeps working.
+ */
+export const AppUiAlias = Schema.Struct({
+  alias: AppUiHostnameLabel,
+  organization: OrganizationSlug,
+  app: AppUiHostnameLabel,
+});
+export type AppUiAlias = typeof AppUiAlias.Type;
+export const AppUiAliases = Schema.Struct({
+  base: AppUiBaseUrl,
+  entries: Schema.Array(AppUiAlias),
+});
+export type AppUiAliases = typeof AppUiAliases.Type;
 export const AppUiAddressInvalid = ApiError.define({
   tag: "AppUiAddressInvalid",
   status: 422,

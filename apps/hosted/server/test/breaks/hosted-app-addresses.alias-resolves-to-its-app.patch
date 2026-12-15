@@ -1,0 +1,13 @@
+diff --git a/apps/hosted/server/src/implementation/app-addresses.ts b/apps/hosted/server/src/implementation/app-addresses.ts
+index 33407e0..98d4817 100644
+--- a/apps/hosted/server/src/implementation/app-addresses.ts
++++ b/apps/hosted/server/src/implementation/app-addresses.ts
+@@ -44,7 +44,7 @@ export const appAddresses = (
+     return HttpUrl.make(url.origin);
+   };
+   const aliasOf = (app: string, slug: string) =>
+-    Option.fromNullishOr(aliasEntries.find((e) => e.app === app && e.organization === slug));
++    Option.fromNullishOr(aliasEntries.find((e) => e.app === app));
+   const nestedOrigin = (app: Pick<App, "slug">, slug: OrganizationSlug) =>
+     Effect.gen(function* () {
+       if (base === undefined) return yield* new UiFailed({ reason: "unavailable" });

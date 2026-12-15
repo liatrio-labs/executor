@@ -303,7 +303,7 @@ export const hostedAppUi = <R = never>(
       if (
         !addresses.enabled ||
         organization.slug !== attempt.slug ||
-        (yield* addresses.origin(app, organization.slug)) !== attempt.origin
+        !(yield* addresses.serves(app, organization.slug, attempt.origin))
       )
         return yield* new UiForbidden();
       yield* requireAppAccess(attempt.app, "use").pipe(

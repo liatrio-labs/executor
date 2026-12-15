@@ -6,7 +6,7 @@ Generated from `journeys/src/journeys` and the feature map by `bun run features`
 | --------------- | --------- | -------------- | ------- | ------- |
 | `local-web`     | 137       | 107            | 23      | 7       |
 | `cloud-web`     | 224       | 130            | 88      | 6       |
-| `self-host-web` | 196       | 115            | 75      | 6       |
+| `self-host-web` | 197       | 115            | 76      | 6       |
 | `local-api`     | 27        | 19             | 7       | 1       |
 | `cloud-api`     | 40        | 19             | 9       | 12      |
 | `self-host-api` | 25        | 17             | 7       | 1       |
@@ -449,6 +449,7 @@ Generated from `journeys/src/journeys` and the feature map by `bun run features`
 - `apps.app-ui/no-app-domain` (refuses): blocked: needs a self-host server on an origin that is not localhost and has no EXECUTOR_APP_UI_BASE_URL; the journeys serve self-host on localhost, where it always derives an app domain
 - `apps.app-ui/not-deployed` (refuses): blocked: needs an app with an authored ui/ page, opened with Open app in a new tab on the app's own origin with its own sign-in; the browser driver does not follow Open app into a new tab on another origin
 - `apps.app-ui/open-page` (works): blocked: needs an app with an authored ui/ page, opened with Open app in a new tab on the app's own origin with its own sign-in; the browser driver does not follow Open app into a new tab on another origin
+- `apps.app-ui/page-alias` (works): blocked: needs a self-host server whose app page aliases (EXECUTOR_APP_UI_ALIAS_BASE_URL) resolve and have a certificate; the journeys serve self-host on localhost, where only the derived app base exists; resolution, the canonical address and sign-in acceptance are proven by the hosted app addresses invariant instead
 - `apps.app-ui/page-follows-deploys` (works): blocked: needs an app with an authored ui/ page, opened with Open app in a new tab on the app's own origin with its own sign-in; the browser driver does not follow Open app into a new tab on another origin
 - `apps.browse-apps/empty` (works): blocked: product defect: right after first-run setup, self-host's Apps page can load and read as settled with No apps available and no Installing app status while the organisation's default Executor app is still being installed (the app exists before its access record, and the install flag is false once it exists), and the page does not update when it lands (1 of 10 shuffled runs); its list and search are the default app's card, so they need the npm registry stand-in and meet this window
 - `apps.browse-apps/list` (works): blocked: product defect: right after first-run setup, self-host's Apps page can load and read as settled with No apps available and no Installing app status while the organisation's default Executor app is still being installed (the app exists before its access record, and the install flag is false once it exists), and the page does not update when it lands (1 of 10 shuffled runs); its list and search are the default app's card, so they need the npm registry stand-in and meet this window

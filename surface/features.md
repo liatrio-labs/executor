@@ -19,7 +19,7 @@ Generated from the feature map in `journeys/src/features` by `bun run features`.
 ## Counts
 
 - features: 74
-- behaviors: 385
+- behaviors: 386
 - features on `local-web`: 35
 - features on `cloud-web`: 55
 - features on `self-host-web`: 49
@@ -757,6 +757,9 @@ Generated from the feature map in `journeys/src/features` by `bun run features`.
 - behavior `no-app-domain` refuses: On a self-hosted server without an app domain, the page says app pages have no address on this server.
 - behavior `no-app-domain` proof: Open app does not open a page.
 - behavior `no-app-domain` only on: `self-host-web`
+- behavior `page-alias` works: On a self-hosted server with app page aliases, Open app opens the page at its short alias address, signed in there.
+- behavior `page-alias` proof: The alias address shows that app's page, its nested address still opens it, and no other app's page answers on that alias.
+- behavior `page-alias` only on: `self-host-web`
 - behavior `domain-being-prepared` fails: While the app's domain is still being prepared, the page says so instead of opening the app.
 - behavior `domain-being-prepared` proof: Open app works once the domain is ready.
 - behavior `domain-being-prepared` only on: `cloud-web`
