@@ -63,6 +63,15 @@ export const feature: Feature = {
       surfaces: ["cloud-web", "self-host-web"],
     },
     {
+      id: "sso-only-sign-in",
+      outcome: "refuses",
+      observed:
+        "With SSO_ONLY set on a self-hosted server, the sign-in page shows only Continue with SSO, and an email and password are refused.",
+      proof:
+        "The sign-in page has no email or password fields, and signing in with an email and password leaves no session.",
+      surfaces: ["self-host-web"],
+    },
+    {
       id: "cancelled-sign-in",
       outcome: "refuses",
       observed:

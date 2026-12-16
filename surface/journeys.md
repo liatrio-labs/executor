@@ -6,7 +6,7 @@ Generated from `journeys/src/journeys` and the feature map by `bun run features`
 | --------------- | --------- | -------------- | ------- | ------- |
 | `local-web`     | 137       | 107            | 23      | 7       |
 | `cloud-web`     | 224       | 130            | 88      | 6       |
-| `self-host-web` | 197       | 115            | 76      | 6       |
+| `self-host-web` | 198       | 115            | 77      | 6       |
 | `local-api`     | 27        | 19             | 7       | 1       |
 | `cloud-api`     | 40        | 19             | 9       | 12      |
 | `self-host-api` | 25        | 17             | 7       | 1       |
@@ -561,6 +561,7 @@ Generated from `journeys/src/journeys` and the feature map by `bun run features`
 - `sign-in.first-run-setup/setup-only-once` (refuses): journey `first-run-setup.only-once`
 - `sign-in.web-sign-in/password-sign-in` (works): journey `web-sign-in.password-self-host`
 - `sign-in.web-sign-in/sign-out` (works): journey `web-sign-in.sign-out-self-host`
+- `sign-in.web-sign-in/sso-only-sign-in` (refuses): blocked: needs a stand-in SSO identity provider for self-host
 - `sign-in.web-sign-in/sso-sign-in` (works): blocked: needs a stand-in SSO identity provider for self-host
 - `skills.edit-skills/deploy-fails-after-save` (fails): journey `hosted-skills.not-live-self-host`
 - `skills.edit-skills/discard` (works): journey `hosted-skills.discard-self-host`

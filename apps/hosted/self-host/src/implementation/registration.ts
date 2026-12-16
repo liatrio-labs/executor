@@ -307,6 +307,7 @@ export const selfHostRegistration = (settings: Effect.Success<typeof selfHostAut
             return ctx.json({
               setup: users === 0 && organizations === 0,
               sso: settings.sso !== null,
+              password: settings.passwordSignIn,
             });
           }),
         ),
@@ -322,7 +323,10 @@ export const selfHostRegistration = (settings: Effect.Success<typeof selfHostAut
       registerSelfHost: createAuthEndpoint(
         "/self-host/register",
         { method: "POST", body: credentials.extend({ invitation: z.string().min(1) }) },
-        (ctx) => register(ctx, ctx.body, { invitation: ctx.body.invitation }),
+        (ctx) =>
+          settings.passwordSignIn
+            ? register(ctx, ctx.body, { invitation: ctx.body.invitation })
+            : run(deny("This instance signs in with SSO only. Use Continue with SSO.")),
       ),
     },
     rateLimit: [

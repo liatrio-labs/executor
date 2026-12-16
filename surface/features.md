@@ -19,7 +19,7 @@ Generated from the feature map in `journeys/src/features` by `bun run features`.
 ## Counts
 
 - features: 74
-- behaviors: 386
+- behaviors: 387
 - features on `local-web`: 35
 - features on `cloud-web`: 55
 - features on `self-host-web`: 49
@@ -2524,6 +2524,9 @@ Generated from the feature map in `journeys/src/features` by `bun run features`.
 - behavior `sso-sign-in` works: Continue with SSO sends a work email to the company's identity provider and back signed in.
 - behavior `sso-sign-in` proof: The dashboard of the company's organization loads.
 - behavior `sso-sign-in` only on: `cloud-web`, `self-host-web`
+- behavior `sso-only-sign-in` refuses: With SSO_ONLY set on a self-hosted server, the sign-in page shows only Continue with SSO, and an email and password are refused.
+- behavior `sso-only-sign-in` proof: The sign-in page has no email or password fields, and signing in with an email and password leaves no session.
+- behavior `sso-only-sign-in` only on: `self-host-web`
 - behavior `cancelled-sign-in` refuses: Cancelling at the provider returns to the sign-in page saying that sign-in was canceled.
 - behavior `cancelled-sign-in` proof: No session exists: opening the dashboard returns to the sign-in page.
 - behavior `cancelled-sign-in` only on: `cloud-web`

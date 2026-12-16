@@ -107,6 +107,8 @@ export const meanings: Readonly<Record<string, string>> = {
   SSO_CLIENT_SECRET:
     "Required with SSO. Supplies Executor's secret for the configured OIDC provider.",
   SSO_DISCOVERY_URL: "Enables single sign-on with the provider's HTTPS OIDC discovery document.",
+  SSO_ONLY:
+    "Turns off email-and-password sign-in after setup, so the sign-in page offers only Continue with SSO.",
 };
 
 export const settingDetails: Readonly<Record<string, { type?: string; fallback?: string }>> = {
@@ -121,4 +123,5 @@ export const settingDetails: Readonly<Record<string, { type?: string; fallback?:
   SSO_ALLOWED_DOMAINS: { fallback: "Required when SSO is enabled" },
   SSO_CLIENT_ID: { fallback: "Required when SSO is enabled" },
   SSO_CLIENT_SECRET: { fallback: "Required when SSO is enabled" },
+  SSO_ONLY: { type: "boolean", fallback: "`false`" },
 };
