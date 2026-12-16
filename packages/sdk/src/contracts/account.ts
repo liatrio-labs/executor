@@ -9,6 +9,7 @@ import type { UiAccountProblem } from "apps/ui/contracts";
 import type { App, AppAccounts } from "./apps.ts";
 import { AccountId, AppId, JsonObject, OwnerId, ProviderId, WebhookId } from "./shared.ts";
 import { AuthMethodInvalid, AuthMethodName, Provider, ProviderNotFound } from "./provider.ts";
+import type { FirstPartyGrantInput, OAuthCompletionFailed } from "./oauth.ts";
 
 /**
  * An independently owned account for one provider method. Several configured
@@ -192,6 +193,22 @@ export interface ManagedAccounts {
     | ProviderNotFound
     | AuthMethodInvalid
     | AccountFieldsInvalid
+  >;
+  /**
+   * Save tokens the operator's own client received at the host's sign-in as an OAuth account
+   * renewed with that client. Refused unless the operator's client may hold every granted scope and
+   * the grant covers every scope the provider's method asks for.
+   */
+  readonly grantFirstParty: (
+    input: FirstPartyGrantInput,
+  ) => Effect.Effect<
+    Account,
+    | StorageError
+    | CredentialsError
+    | AccountNotFound
+    | ProviderNotFound
+    | AuthMethodInvalid
+    | OAuthCompletionFailed
   >;
 }
 

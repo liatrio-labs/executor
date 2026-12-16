@@ -18,6 +18,7 @@
     "./oauth-client-metadata": "./src/contracts/oauth-client-metadata.ts",
     "./database": "./src/implementation/database.ts",
     "./resource-lifecycle": "./src/implementation/resource-lifecycle.ts",
+    "./sign-in-accounts": "./src/implementation/sign-in-accounts.ts",
     "./events": "./src/implementation/events.ts",
     "./app-ui": "./src/app-ui.ts",
     "./app-ui/contracts": "./src/contracts/app-ui.ts",

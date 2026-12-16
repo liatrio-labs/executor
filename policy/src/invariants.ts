@@ -1075,6 +1075,13 @@ export const invariants = {
       "The setting is read once at self-host start from the environment; the journeys start self-host with a fixed environment and cannot vary it per run.",
     imports: ["../src/implementation/auto-link.ts"],
   },
+  "hosted-first-party-extra-scopes-operator-only": {
+    file: "apps/hosted/server/test/sign-in-accounts.test.ts",
+    rule: "EXECUTOR_OAUTH_<ID>_EXTRA_SCOPES adds scopes only to a self-host operator's own first-party client, keeping the client's own scopes; Executor's production client never gains them.",
+    whyNoSurface:
+      "The setting is read once at start from the environment; the journeys start the server with a fixed environment and cannot vary it per run.",
+    imports: ["../src/implementation/first-party-oauth.ts"],
+  },
   "hosted-tool-call-log-writes-calls-together": {
     file: "apps/hosted/server/test/tool-call-log-batch.test.ts",
     rule: "The tool calls a request logs while one of its log writes is under way wait and go together in the next write, at most the insert's row limit per write; every call is written exactly once and in order, gets the ID the write returned for it or none, and a call logged after the writes finish starts a new one.",

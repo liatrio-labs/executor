@@ -9,6 +9,7 @@ import {
   selfHostMemberDeparture,
 } from "./implementation/member-departure.ts";
 import { betterAuth } from "better-auth";
+import { symmetricDecrypt } from "better-auth/crypto";
 import { HostedAppSessions, hostedAppSessions } from "@executor-js/hosted-server/app-ui";
 import {
   McpAuthentication,
@@ -168,7 +169,34 @@ export const selfHostAuth = Effect.gen(function* () {
     HostedAppSessions,
     hostedAppSessions(context, globalThis.crypto),
   );
+  // The tokens a member's last SSO sign-in received, for saving as their account for apps when
+  // SSO_EXTRA_SCOPES asks for more than identity. Null without an SSO sign-in.
+  // Tokens are stored encrypted (encryptOAuthTokens); better-auth's own reads decrypt them this way.
+  const decryptToken = (token: string) =>
+    token.startsWith("$ba$") || (token.length % 2 === 0 && /^[0-9a-f]+$/iu.test(token))
+      ? symmetricDecrypt({ key: context.secretConfig, data: token })
+      : Promise.resolve(token);
+  const signInGrant = (userId: string) =>
+    Effect.tryPromise({
+      try: async () => {
+        const sso = (await context.internalAdapter.findAccounts(userId)).find(
+          (account) => account.providerId === "sso",
+        );
+        if (sso === undefined || !sso.accessToken) return null;
+        const accessToken = await decryptToken(sso.accessToken);
+        const refreshToken = sso.refreshToken ? await decryptToken(sso.refreshToken) : undefined;
+        return {
+          accessToken,
+          refreshToken: refreshToken || undefined,
+          expiresAt: sso.accessTokenExpiresAt?.getTime(),
+          scopes: (sso.scope ?? "").split(/[\s,]+/u).filter(Boolean),
+          updatedAt: sso.updatedAt.getTime(),
+        };
+      },
+      catch: () => new AuthenticationUnavailable(),
+    });
   return {
+    signInGrant,
     identity,
     mcpIdentity,
     apiIdentity,

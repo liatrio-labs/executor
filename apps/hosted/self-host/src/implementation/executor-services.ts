@@ -31,6 +31,7 @@ import {
   type RepositoryBackend,
   appsHostHolds,
   refusingNewFormat,
+  FirstPartyOAuthClientId,
 } from "@executor-js/sdk/core";
 import {
   HostedBackground,
@@ -57,6 +58,10 @@ import {
   hostedResourceLifecycle,
   parseAutoLinkProviders,
 } from "@executor-js/hosted-server/resource-lifecycle";
+import {
+  connectSignInAccounts,
+  parseSignInAccountProviders,
+} from "@executor-js/hosted-server/sign-in-accounts";
 import { hostedEventAuthority } from "@executor-js/hosted-server/events";
 import { deliverEvents } from "@executor-js/sdk/scheduling";
 import { markdownRefusals } from "@executor-js/sdk/markdown";
@@ -246,7 +251,27 @@ export const selfHostExecutorServices = <E, R, E1 = never, R1 = never, E2 = neve
           Effect.repeat(Schedule.spaced("5 minutes")),
         ),
       );
-      const initialize = yield* organizationDefaults(executor, origin, api.document, false);
+      const defaults = yield* organizationDefaults(executor, origin, api.document, false);
+      // Liatrio fork: a member's SSO sign-in also becomes their account of these providers.
+      const signInProviders = parseSignInAccountProviders(
+        yield* Config.String("EXECUTOR_SIGN_IN_ACCOUNT_PROVIDERS").pipe(Config.withDefault("")),
+      );
+      const signInSql = yield* SqlClient.SqlClient;
+      const initialize = OrganizationDefaults.of((organization, user) =>
+        defaults(organization, user).pipe(
+          Effect.tap(() =>
+            user === undefined || signInProviders.size === 0
+              ? Effect.void
+              : connectSignInAccounts(executor, {
+                  organization,
+                  user: user.userId,
+                  providers: signInProviders,
+                  firstParty: FirstPartyOAuthClientId.make("google"),
+                  grant: auth.signInGrant(user.userId),
+                }).pipe(Effect.provideService(SqlClient.SqlClient, signInSql)),
+          ),
+        ),
+      );
       const scheduleAuthority = yield* makeScheduledAuthority(executor);
       const hosted = withDeploySetupWake(withExecutorAnalytics(executor));
       const groupDatabase = yield* SqlClient.SqlClient;

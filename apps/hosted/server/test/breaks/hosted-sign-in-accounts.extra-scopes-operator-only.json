@@ -1,0 +1,4 @@
+{
+  "fails": "assertion",
+  "why": "If the extra scopes reach Executor's production Google client, Cloud offers that client for scopes Google never approved for it, and sign-ins end on Google's \"This app is blocked\" page."
+}

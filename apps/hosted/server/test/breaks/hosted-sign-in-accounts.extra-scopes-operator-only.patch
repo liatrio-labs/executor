@@ -1,0 +1,11 @@
+--- a/apps/hosted/server/src/implementation/first-party-oauth.ts
++++ b/apps/hosted/server/src/implementation/first-party-oauth.ts
+@@ -268,7 +268,7 @@
+       // A self-host operator's own client may hold more scopes than Executor's production client,
+       // such as read-only Google Analytics on an Internal Google client. Cloud ignores the setting.
+       const extra =
+-        options.registrations === "operator"
++        options.registrations !== undefined
+           ? (yield* setting(names.extraScopes)).pipe(
+               Option.map((value) => Redacted.value(value).split(/[\s,]+/u).filter(Boolean)),
+               Option.getOrElse((): string[] => []),

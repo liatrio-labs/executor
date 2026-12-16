@@ -372,6 +372,28 @@ Linking gives an app the member's credential, so list only providers whose apps 
 It never replaces a link a member made, and it does not link app (shared) accounts. Unset, nothing
 links itself.
 
+### An account from sign-in
+
+With Google SSO, a member's sign-in can also become their own Google account for apps, so they
+never connect Google separately. Set all of these:
+
+- `SSO_EXTRA_SCOPES`: the Google scopes the apps need, such as
+  `https://www.googleapis.com/auth/analytics.readonly`. Sign-in then asks for them, for offline
+  access and for consent, so Google returns a refresh token. Add them to the OAuth consent screen of
+  the SSO client first.
+- `EXECUTOR_OAUTH_GOOGLE_CLIENT_ID` and `EXECUTOR_OAUTH_GOOGLE_CLIENT_SECRET`: the SSO client's ID
+  and secret. Executor renews the saved account with this client, and a refresh token works only
+  with the client that received it.
+- `EXECUTOR_OAUTH_GOOGLE_EXTRA_SCOPES`: the same scopes as `SSO_EXTRA_SCOPES` that Executor's own
+  Google list lacks. Executor refuses to save a grant its client may not hold.
+- `EXECUTOR_SIGN_IN_ACCOUNT_PROVIDERS`: the provider ids (`prv_`…) to save the sign-in as. A provider
+  is skipped unless the sign-in granted every scope its sign-in method asks for.
+
+On the member's next request after signing in, Executor saves the account, owned by the member, and
+links it to every app they may use that needs that provider, as auto-linking does. Each later
+sign-in renews the same account. Setting `EXECUTOR_OAUTH_GOOGLE_CLIENT_ID` also offers your client to
+members connecting other Google apps, in place of entering their own.
+
 ## Diagnose startup
 
 ```sh

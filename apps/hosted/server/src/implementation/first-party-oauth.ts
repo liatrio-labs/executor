@@ -190,7 +190,11 @@ export const firstPartyOAuthClientDefinitions: readonly FirstPartyOAuthClientDef
 
 export const firstPartyOAuthCredentialSettings = (id: string) => {
   const prefix = `EXECUTOR_OAUTH_${id.toUpperCase().replaceAll("-", "_")}`;
-  return { clientId: `${prefix}_CLIENT_ID`, clientSecret: `${prefix}_CLIENT_SECRET` };
+  return {
+    clientId: `${prefix}_CLIENT_ID`,
+    clientSecret: `${prefix}_CLIENT_SECRET`,
+    extraScopes: `${prefix}_EXTRA_SCOPES`,
+  };
 };
 
 const invalid = (problems: ReadonlyArray<string>) =>
@@ -261,8 +265,25 @@ export const firstPartyOAuthClients = (options: {
         problems.push(`${names.clientId} is set without ${names.clientSecret}.`);
         continue;
       }
+      // A self-host operator's own client may hold more scopes than Executor's production client,
+      // such as read-only Google Analytics on an Internal Google client. Cloud ignores the setting.
+      const extra =
+        options.registrations === "operator"
+          ? (yield* setting(names.extraScopes)).pipe(
+              Option.map((value) =>
+                Redacted.value(value)
+                  .split(/[\s,]+/u)
+                  .filter(Boolean),
+              ),
+              Option.getOrElse((): string[] => []),
+            )
+          : [];
+      const allowed = definition.allowedScopes ?? definition.defaultScopes;
       const client = yield* Schema.decodeUnknownEffect(Schema.toType(FirstPartyOAuthClient))({
         ...definition,
+        ...(extra.length === 0
+          ? {}
+          : { allowedScopes: [...allowed, ...extra.filter((scope) => !allowed.includes(scope))] }),
         clientId: Redacted.value(clientId.value),
         ...(Option.isSome(clientSecret) ? { clientSecret: clientSecret.value } : {}),
       }).pipe(Effect.option);
