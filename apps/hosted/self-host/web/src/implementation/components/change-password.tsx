@@ -1,5 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Exit } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import { useState } from "react";
 import { Button } from "@executor-js/ui/components/button";
 import { Input } from "@executor-js/ui/components/input";
@@ -16,6 +17,7 @@ import { AccountSettingPending, accountSettingClass } from "@executor-js/hosted-
 import { changePasswordAtom } from "@executor-js/hosted-web/contracts/account";
 import { securityErrorMessage } from "@executor-js/hosted-web/pages/security";
 import { useSettled } from "@executor-js/ui/hooks/settle";
+import { configurationAtom } from "../../contracts/auth.ts";
 
 const title = "Password";
 const description = "Used with your email to sign in to this instance.";
@@ -42,7 +44,9 @@ export function ChangePassword() {
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string>();
   const [saved, setSaved] = useState(false);
+  const configuration = useAtomValue(configurationAtom);
   const ready = currentPassword.length > 0 && newPassword.length >= minLength;
+  if (AsyncResult.isSuccess(configuration) && !configuration.value.password) return null;
   return (
     <Card asChild className={accountSettingClass}>
       <form

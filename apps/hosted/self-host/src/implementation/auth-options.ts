@@ -30,6 +30,11 @@ const Sso = Schema.Struct({
   allowedDomains: Schema.Array(Schema.NonEmptyString).check(Schema.isMinLength(1)),
 });
 
+export class SsoOnlyWithoutSso extends Schema.TaggedError<SsoOnlyWithoutSso>()(
+  "SsoOnlyWithoutSso",
+  { message: Schema.String },
+) {}
+
 export const selfHostAuthSettings = Effect.gen(function* () {
   const settings = yield* authSettings;
   const base = {
@@ -38,7 +43,17 @@ export const selfHostAuthSettings = Effect.gen(function* () {
     issuer: `${settings.url}/api/auth`,
   };
   const discovery = yield* Config.String("SSO_DISCOVERY_URL").pipe(Config.option);
-  if (Option.isNone(discovery) || discovery.value === "") return { ...base, sso: null };
+  const ssoOnly = yield* Config.Boolean("SSO_ONLY").pipe(Config.withDefault(false));
+  if (Option.isNone(discovery) || discovery.value === "") {
+    if (ssoOnly)
+      return yield* Effect.fail(
+        new SsoOnlyWithoutSso({
+          message:
+            "SSO_ONLY is set, but SSO is not configured. Set SSO_DISCOVERY_URL, SSO_CLIENT_ID, SSO_CLIENT_SECRET and SSO_ALLOWED_DOMAINS, or unset SSO_ONLY.",
+        }),
+      );
+    return { ...base, sso: null, passwordSignIn: true };
+  }
   const configured = yield* Config.all({
     clientId: Config.String("SSO_CLIENT_ID"),
     clientSecret: Config.Redacted("SSO_CLIENT_SECRET"),
@@ -52,7 +67,7 @@ export const selfHostAuthSettings = Effect.gen(function* () {
       .map((domain) => domain.trim().toLowerCase())
       .filter(Boolean),
   });
-  return { ...base, sso };
+  return { ...base, sso, passwordSignIn: !ssoOnly };
 });
 
 const endpoint = httpsUrl("Every endpoint must be an absolute HTTPS URL");
@@ -113,7 +128,7 @@ export const selfHostAuthOptions = (
   const base = authOptions(settings, ipAddressHeaders, observers);
   return {
     ...base,
-    emailAndPassword: { enabled: true, disableSignUp: true },
+    emailAndPassword: { enabled: settings.passwordSignIn, disableSignUp: true },
     plugins: [
       organization({ disableOrganizationDeletion: true, allowUserToCreateOrganization: false }),
       ...base.plugins,

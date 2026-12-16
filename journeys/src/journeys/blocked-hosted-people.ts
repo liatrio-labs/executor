@@ -149,5 +149,8 @@ export const hostedPeopleBlocked: ReadonlyArray<Blocked> = [
   ...on("cloud-web", welcomeJob, ["profile.email-preferences/unsubscribe"]),
   ...on("cloud-web", cloudSsoDomain, ["sign-in.web-sign-in/sso-sign-in"]),
   ...on("cloud-web", otherMethodEmail, ["sign-in.web-sign-in/email-used-by-other-method"]),
-  ...on("self-host-web", ssoProvider, ["sign-in.web-sign-in/sso-sign-in"]),
+  ...on("self-host-web", ssoProvider, [
+    "sign-in.web-sign-in/sso-sign-in",
+    "sign-in.web-sign-in/sso-only-sign-in",
+  ]),
 ];

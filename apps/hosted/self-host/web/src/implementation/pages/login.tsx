@@ -69,7 +69,8 @@ export function SelfHostLoginPage({ redirect, error: callbackError }: LoginProps
     );
   const invitation = new URL(redirect, page.origin).searchParams.get("invitation");
   const setup = config.value.setup;
-  const registration = setup || (joining && invitation !== null);
+  const ssoOnly = !setup && !config.value.password;
+  const registration = setup || (!ssoOnly && joining && invitation !== null);
   const complete = async (input: SelfHostSignIn) => {
     setError(null);
     setSubmittedKind(input.kind);
@@ -83,6 +84,14 @@ export function SelfHostLoginPage({ redirect, error: callbackError }: LoginProps
       );
     }
   };
+  if (ssoOnly)
+    return (
+      <SsoOnlyLogin
+        signingIn={pending.waiting}
+        onContinue={() => complete({ kind: "sso", redirect })}
+        error={error ?? (callbackError ? ssoRefusalExplanation(callbackError) : null)}
+      />
+    );
   return (
     <main className="auth-page flex flex-col min-h-dvh items-center justify-center p-[24px]">
       <section className="auth-form w-full max-w-85 flex flex-col gap-6 [&_form]:flex [&_form]:flex-col [&_form]:gap-4 [&_label]:flex [&_label]:flex-col [&_label]:gap-1.75 [&_label]:text-[13px] [&_label]:font-medium [&_input]:h-10.5 [&_form_>_button]:min-h-10.5 [&_.wordmark]:p-0 [&_.wordmark]:h-8 [&_.wordmark]:min-h-8 [&_.wordmark]:w-auto [&_.wordmark]:justify-start">
@@ -176,6 +185,42 @@ export function SelfHostLoginPage({ redirect, error: callbackError }: LoginProps
               Try again
             </Button>
           </div>
+        )}
+        <LoginLegalFooter
+          privacyUrl="https://executor.sh/privacy"
+          termsUrl="https://executor.sh/terms"
+        />
+      </section>
+    </main>
+  );
+}
+
+function SsoOnlyLogin({
+  signingIn,
+  onContinue,
+  error,
+}: {
+  readonly signingIn: boolean;
+  readonly onContinue: () => void;
+  readonly error: string | null;
+}) {
+  return (
+    <main className="auth-page flex flex-col min-h-dvh items-center justify-center p-[24px]">
+      <section className="auth-form w-full max-w-85 flex flex-col gap-6 [&_.wordmark]:p-0 [&_.wordmark]:h-8 [&_.wordmark]:min-h-8 [&_.wordmark]:w-auto [&_.wordmark]:justify-start">
+        <div className="wordmark flex items-center gap-2 h-12 py-0 px-[8px] font-mono text-[15px] font-medium [&_img]:w-5.25 [&_img]:h-5.25">
+          <img src="/favicon.png" alt="" />
+          executor
+        </div>
+        <h1 className="text-[22px] font-semibold tracking-[-0.035em] leading-[1.35]">
+          Sign in to Executor
+        </h1>
+        <Button className="min-h-10.5 mt-7" loading={signingIn} onClick={onContinue}>
+          Continue with SSO
+        </Button>
+        {error && (
+          <p className="auth-error text-destructive text-[13px]" role="alert">
+            {error}
+          </p>
         )}
         <LoginLegalFooter
           privacyUrl="https://executor.sh/privacy"

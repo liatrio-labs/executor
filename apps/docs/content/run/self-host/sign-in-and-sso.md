@@ -63,6 +63,18 @@ When you restart the container with all four variables set:
 4. New SSO users must have a **verified email** at an exact domain in `SSO_ALLOWED_DOMAINS` and can join without an invitation. The allowlist applies to new SSO users. Manage existing memberships in **Members**.
 5. To link SSO to an existing password account, sign in with your password and use **Account → Security → Connect SSO**.
 
+## SSO-only sign-in
+
+Set `SSO_ONLY=true` with the four SSO variables to sign in with SSO only. After setup, `/login` then shows **Continue with SSO** and no email or password fields.
+
+- The server turns off email-and-password sign-in, so `POST /api/auth/sign-in/email` is refused, not only hidden.
+- **Join with this invitation** is hidden, and `/self-host/register` refuses password invitations. New members join through SSO with a verified email at an allowed domain.
+- **Account → Security** hides **Change password**.
+- First-run setup still creates the administrator with a password, because SSO needs the organization to exist. Sign in with SSO afterwards using the same verified email; Executor links the SSO account to it.
+- `GET /api/auth/self-host/config` reports `"password":false`.
+- Executor refuses to start when `SSO_ONLY` is set without `SSO_DISCOVERY_URL`.
+- If the identity provider is down, nobody can sign in. To recover, unset `SSO_ONLY` and restart.
+
 You'll know it worked when container logs show no `SSO is unavailable:` discovery errors, `/login` displays **Continue with SSO** after setup, and clicking **Continue with SSO** completes sign-in with an allowed-domain test account. (`GET /api/auth/self-host/config` can return `"sso":true` even if discovery failed.)
 
 ## Session secret and origin

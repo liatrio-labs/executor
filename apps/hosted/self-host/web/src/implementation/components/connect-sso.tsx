@@ -38,9 +38,11 @@ export function ConnectSso({ refused }: { readonly refused: string | undefined }
           <h2>Single sign-on</h2>
         </CardTitle>
         <CardDescription>
-          {linked
-            ? "Connected. You can sign in with SSO or with your password."
-            : "Connect your identity provider account to sign in with SSO as well as your password."}
+          {!configuration.value.password
+            ? "This instance signs in with SSO only."
+            : linked
+              ? "Connected. You can sign in with SSO or with your password."
+              : "Connect your identity provider account to sign in with SSO as well as your password."}
         </CardDescription>
       </CardHeader>
       {message && (
@@ -50,7 +52,7 @@ export function ConnectSso({ refused }: { readonly refused: string | undefined }
           </p>
         </CardContent>
       )}
-      {!linked && (
+      {!linked && configuration.value.password && (
         <CardFooter>
           <div className="flex items-center gap-2.5 text-[12px] [&_>_button]:h-7.5 [&_>_button]:py-0 [&_>_button]:px-[12px] [&_>_button]:text-[12px] [&_>_button]:bg-transparent [&_>_button]:shadow-none max-[640px]:[&_>_button]:min-h-10">
             <Button

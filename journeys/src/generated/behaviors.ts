@@ -346,6 +346,7 @@ export const behaviorIds = [
   "sign-in.web-sign-in/password-sign-in",
   "sign-in.web-sign-in/sign-out",
   "sign-in.web-sign-in/social-sign-in",
+  "sign-in.web-sign-in/sso-only-sign-in",
   "sign-in.web-sign-in/sso-sign-in",
   "skills.edit-skills/deploy-fails-after-save",
   "skills.edit-skills/discard",
