@@ -35,6 +35,67 @@ export class SsoOnlyWithoutSso extends Schema.TaggedError<SsoOnlyWithoutSso>()(
   { message: Schema.String },
 ) {}
 
+const nonEmpty = (config: Config.Config<string>) =>
+  config.pipe(
+    Config.option,
+    Config.map((value) => Option.filter(value, (text) => text.trim() !== "")),
+    Config.map((value) => Option.getOrNull(Option.map(value, (text) => text.trim()))),
+  );
+const SignInLogo = Schema.NullOr(
+  Schema.String.check(
+    Schema.makeFilter(
+      (value) => {
+        if (value.startsWith("data:image/")) return true;
+        try {
+          return new URL(value).protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { message: "SIGN_IN_LOGO_URL must be an https: URL or a data:image/ URL" },
+    ),
+  ),
+);
+const SignInPageSettings = Schema.Struct({
+  title: Schema.NullOr(Schema.String.check(Schema.isMaxLength(80))),
+  message: Schema.NullOr(Schema.String.check(Schema.isMaxLength(300))),
+  logo: SignInLogo,
+  logoDark: SignInLogo,
+  accent: Schema.NullOr(
+    Schema.String.check(
+      Schema.makeFilter((value) => /^#[0-9a-f]{6}$/i.test(value), {
+        message: "SIGN_IN_ACCENT must be a hex colour such as #1a7f15",
+      }),
+    ),
+  ),
+  ssoLabel: Schema.NullOr(Schema.String.check(Schema.isMaxLength(60))),
+});
+
+// How the SSO-only sign-in page looks. Every setting is optional; a Google discovery URL makes the
+// button say Continue with Google.
+const signInPage = (discoveryUrl: string | null, domains: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    const configured = yield* Config.all({
+      title: nonEmpty(Config.String("SIGN_IN_TITLE")),
+      message: nonEmpty(Config.String("SIGN_IN_MESSAGE")),
+      logo: nonEmpty(Config.String("SIGN_IN_LOGO_URL")),
+      logoDark: nonEmpty(Config.String("SIGN_IN_LOGO_DARK_URL")),
+      accent: nonEmpty(Config.String("SIGN_IN_ACCENT")),
+      ssoLabel: nonEmpty(Config.String("SSO_BUTTON_LABEL")),
+    });
+    const page = yield* Schema.decodeUnknownEffect(SignInPageSettings)(configured);
+    const google =
+      discoveryUrl !== null &&
+      URL.canParse(discoveryUrl) &&
+      new URL(discoveryUrl).hostname === "accounts.google.com";
+    return {
+      ...page,
+      ssoLabel: page.ssoLabel ?? (google ? "Continue with Google" : "Continue with SSO"),
+      provider: google ? ("google" as const) : ("oidc" as const),
+      domains: [...domains],
+    };
+  });
+
 export const selfHostAuthSettings = Effect.gen(function* () {
   const settings = yield* authSettings;
   const base = {
@@ -52,7 +113,7 @@ export const selfHostAuthSettings = Effect.gen(function* () {
             "SSO_ONLY is set, but SSO is not configured. Set SSO_DISCOVERY_URL, SSO_CLIENT_ID, SSO_CLIENT_SECRET and SSO_ALLOWED_DOMAINS, or unset SSO_ONLY.",
         }),
       );
-    return { ...base, sso: null, passwordSignIn: true };
+    return { ...base, sso: null, passwordSignIn: true, signInPage: yield* signInPage(null, []) };
   }
   const configured = yield* Config.all({
     clientId: Config.String("SSO_CLIENT_ID"),
@@ -67,7 +128,12 @@ export const selfHostAuthSettings = Effect.gen(function* () {
       .map((domain) => domain.trim().toLowerCase())
       .filter(Boolean),
   });
-  return { ...base, sso, passwordSignIn: !ssoOnly };
+  return {
+    ...base,
+    sso,
+    passwordSignIn: !ssoOnly,
+    signInPage: yield* signInPage(sso.discoveryUrl, sso.allowedDomains),
+  };
 });
 
 const endpoint = httpsUrl("Every endpoint must be an absolute HTTPS URL");

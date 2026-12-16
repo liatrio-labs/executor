@@ -12,6 +12,7 @@ import { Input } from "@executor-js/ui/components/input";
 import { Cause, Exit, Option } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { useState } from "react";
+import type { SignInPage } from "../../contracts/document.ts";
 import {
   configurationAtom,
   selfHostSignInAtom,
@@ -87,6 +88,7 @@ export function SelfHostLoginPage({ redirect, error: callbackError }: LoginProps
   if (ssoOnly)
     return (
       <SsoOnlyLogin
+        page={config.value.page}
         signingIn={pending.waiting}
         onContinue={() => complete({ kind: "sso", redirect })}
         error={error ?? (callbackError ? ssoRefusalExplanation(callbackError) : null)}
@@ -195,27 +197,90 @@ export function SelfHostLoginPage({ redirect, error: callbackError }: LoginProps
   );
 }
 
+const googleMark = (
+  <svg aria-hidden="true" viewBox="0 0 48 48" className="size-5 shrink-0">
+    <path
+      fill="#EA4335"
+      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+    />
+    <path
+      fill="#4285F4"
+      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+    />
+    <path
+      fill="#34A853"
+      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+    />
+  </svg>
+);
+
+const accountHint = (page: SignInPage) => {
+  const domains = page.domains.map((domain) => `@${domain}`);
+  const list =
+    domains.length <= 1
+      ? (domains[0] ?? "")
+      : `${domains.slice(0, -1).join(", ")} or ${domains[domains.length - 1]}`;
+  const kind = page.provider === "google" ? "Google account" : "work account";
+  return list === "" ? `Sign in with your ${kind}.` : `Sign in with your ${list} ${kind}.`;
+};
+
 function SsoOnlyLogin({
+  page,
   signingIn,
   onContinue,
   error,
 }: {
+  readonly page: SignInPage;
   readonly signingIn: boolean;
   readonly onContinue: () => void;
   readonly error: string | null;
 }) {
+  const accent = page.accent === null ? undefined : { backgroundColor: page.accent, color: "#fff" };
   return (
-    <main className="auth-page flex flex-col min-h-dvh items-center justify-center p-[24px]">
-      <section className="auth-form w-full max-w-85 flex flex-col gap-6 [&_.wordmark]:p-0 [&_.wordmark]:h-8 [&_.wordmark]:min-h-8 [&_.wordmark]:w-auto [&_.wordmark]:justify-start">
-        <div className="wordmark flex items-center gap-2 h-12 py-0 px-[8px] font-mono text-[15px] font-medium [&_img]:w-5.25 [&_img]:h-5.25">
-          <img src="/favicon.png" alt="" />
-          executor
+    <main className="auth-page flex flex-col min-h-dvh items-center justify-center p-[24px] bg-muted/40">
+      <section className="auth-form w-full max-w-95 flex flex-col gap-6 rounded-xl border border-border bg-background p-8 shadow-sm max-[480px]:border-0 max-[480px]:shadow-none max-[480px]:bg-transparent max-[480px]:p-2">
+        {page.logo === null ? (
+          <div className="wordmark flex items-center gap-2 h-8 font-mono text-[15px] font-medium [&_img]:w-5.25 [&_img]:h-5.25">
+            <img src="/favicon.png" alt="" />
+            executor
+          </div>
+        ) : (
+          <div className="h-10 flex items-center [&_img]:h-10 [&_img]:w-auto [&_img]:max-w-full">
+            <img
+              src={page.logo}
+              alt=""
+              className={page.logoDark === null ? undefined : "dark:hidden"}
+            />
+            {page.logoDark !== null && (
+              <img src={page.logoDark} alt="" className="hidden dark:block" />
+            )}
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[22px] font-semibold tracking-[-0.035em] leading-[1.35]">
+            {page.title ?? "Sign in to Executor"}
+          </h1>
+          <p className="text-[14px] leading-[1.5] text-muted-foreground">
+            {page.message ?? accountHint(page)}
+          </p>
         </div>
-        <h1 className="text-[22px] font-semibold tracking-[-0.035em] leading-[1.35]">
-          Sign in to Executor
-        </h1>
-        <Button className="min-h-10.5 mt-7" loading={signingIn} onClick={onContinue}>
-          Continue with SSO
+        <Button
+          variant={page.provider === "google" && accent === undefined ? "outline" : "default"}
+          className="h-11 w-full gap-3 text-[15px] hover:brightness-95"
+          style={accent}
+          loading={signingIn}
+          onClick={onContinue}
+        >
+          {page.provider === "google" && (
+            <span className="flex size-7 items-center justify-center rounded-full bg-white">
+              {googleMark}
+            </span>
+          )}
+          {page.ssoLabel}
         </Button>
         {error && (
           <p className="auth-error text-destructive text-[13px]" role="alert">
