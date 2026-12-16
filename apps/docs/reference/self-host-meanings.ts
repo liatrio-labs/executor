@@ -107,6 +107,12 @@ export const meanings: Readonly<Record<string, string>> = {
   SSO_CLIENT_SECRET:
     "Required with SSO. Supplies Executor's secret for the configured OIDC provider.",
   SSO_DISCOVERY_URL: "Enables single sign-on with the provider's HTTPS OIDC discovery document.",
+  SIGN_IN_ACCENT: "Sets the SSO-only sign-in button's colour.",
+  SIGN_IN_LOGO_DARK_URL: "Sets the SSO-only sign-in page's logo in dark mode.",
+  SIGN_IN_LOGO_URL: "Sets the SSO-only sign-in page's logo, as an https: or data:image/ URL.",
+  SIGN_IN_MESSAGE: "Replaces the line under the SSO-only sign-in page's heading.",
+  SIGN_IN_TITLE: "Replaces the SSO-only sign-in page's heading.",
+  SSO_BUTTON_LABEL: "Replaces the SSO-only sign-in button's label.",
   SSO_ONLY:
     "Turns off email-and-password sign-in after setup, so the sign-in page offers only Continue with SSO.",
 };
@@ -124,4 +130,7 @@ export const settingDetails: Readonly<Record<string, { type?: string; fallback?:
   SSO_CLIENT_ID: { fallback: "Required when SSO is enabled" },
   SSO_CLIENT_SECRET: { fallback: "Required when SSO is enabled" },
   SSO_ONLY: { type: "boolean", fallback: "`false`" },
+  SIGN_IN_ACCENT: { type: "hex colour such as `#1a7f15`" },
+  SIGN_IN_TITLE: { fallback: "`Sign in to Executor`" },
+  SSO_BUTTON_LABEL: { fallback: "`Continue with Google` for Google, else `Continue with SSO`" },
 };

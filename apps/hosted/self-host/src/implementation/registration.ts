@@ -308,6 +308,7 @@ export const selfHostRegistration = (settings: Effect.Success<typeof selfHostAut
               setup: users === 0 && organizations === 0,
               sso: settings.sso !== null,
               password: settings.passwordSignIn,
+              page: settings.signInPage,
             });
           }),
         ),

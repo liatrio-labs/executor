@@ -75,6 +75,17 @@ Set `SSO_ONLY=true` with the four SSO variables to sign in with SSO only. After 
 - Executor refuses to start when `SSO_ONLY` is set without `SSO_DISCOVERY_URL`.
 - If the identity provider is down, nobody can sign in. To recover, unset `SSO_ONLY` and restart.
 
+The SSO-only page can carry your brand. Every setting is optional:
+
+| Variable | Effect |
+| --- | --- |
+| `SIGN_IN_TITLE` | The heading. Default **Sign in to Executor**. |
+| `SIGN_IN_MESSAGE` | The line under the heading. Default names the allowed domains, such as "Sign in with your @example.com Google account." |
+| `SIGN_IN_LOGO_URL` | A logo above the heading, as an `https:` or `data:image/` URL. |
+| `SIGN_IN_LOGO_DARK_URL` | The logo in dark mode. |
+| `SIGN_IN_ACCENT` | The button colour, as a hex colour such as `#1a7f15`. Text on it is white. |
+| `SSO_BUTTON_LABEL` | The button label. With a Google discovery URL the default is **Continue with Google** with the Google mark; otherwise **Continue with SSO**. |
+
 You'll know it worked when container logs show no `SSO is unavailable:` discovery errors, `/login` displays **Continue with SSO** after setup, and clicking **Continue with SSO** completes sign-in with an allowed-domain test account. (`GET /api/auth/self-host/config` can return `"sso":true` even if discovery failed.)
 
 ## Session secret and origin
