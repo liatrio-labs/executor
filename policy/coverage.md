@@ -10,7 +10,7 @@ A behavior counts for a journey when a journey proves it, and for a test when an
 | --------------- | --------- | ---- | ------------ | --------- | ------- |
 | `local`         | 17        | 1    | 12           | 0         | 4       |
 | `install`       | 15        | 0    | 2            | 0         | 13      |
-| `sign-in`       | 23        | 0    | 18           | 3         | 2       |
+| `sign-in`       | 24        | 0    | 18           | 3         | 3       |
 | `organizations` | 30        | 0    | 21           | 0         | 9       |
 | `profile`       | 21        | 0    | 14           | 0         | 7       |
 | `billing`       | 5         | 0    | 2            | 0         | 3       |
@@ -24,7 +24,7 @@ A behavior counts for a journey when a journey proves it, and for a test when an
 | `connections`   | 21        | 0    | 16           | 0         | 5       |
 | `activity`      | 8         | 0    | 7            | 0         | 1       |
 | `desktop`       | 33        | 0    | 0            | 0         | 33      |
-| all             | 386       | 12   | 241          | 13        | 120     |
+| all             | 387       | 12   | 241          | 13        | 121     |
 
 ## Entrypoints
 
@@ -162,6 +162,7 @@ The only tests that reach code without a public surface. Each states a rule over
 - `cloud-stand-ins-never-on-production` in `apps/hosted/cloud/test/emulators.test.ts`: Cloud uses stand-ins for its outside services only when its own origin is loopback, or on a test-e2e- stage with emulators.dev stand-ins; never on any other origin or stage, and never loopback stand-ins on a deployed stage. No surface shows it: lab starts Cloud only on a loopback origin with stand-ins; a public origin or a deployed stage cannot be started by a test, so the refusals cannot be reached through Cloud's endpoints.
 - `cloud-auth-limit-never-off-in-production` in `apps/hosted/cloud/test/auth-rate-limit.test.ts`: Cloud's sign-in rate limit is always on in production and on every deployed stage but a test-e2e- one, and Cloud dev turns it off only on a loopback origin or a test stage. No surface shows it: lab starts Cloud only as local development on loopback; production and deployed stages cannot be started by a test, so their limit cannot be reached through an endpoint.
 - `hosted-app-page-alias-resolves-to-its-app` in `apps/hosted/server/test/app-addresses.test.ts`: A host <alias>.<alias base> resolves to the one organization and app the operator gave that alias, and becomes that page's address; the page still serves its nested address, serves no other app's alias, and an unknown alias or a deeper name under the alias base resolves to no app and never reaches the dashboard. No surface shows it: Aliases need DNS and a certificate for a second base, which the journeys cannot provide: they serve self-host on localhost, where only the derived app base exists.
+- `hosted-auto-link-only-listed-providers` in `apps/hosted/server/test/auto-link.test.ts`: Auto-linking is on only for the well-formed provider ids (prv_ and 64 hex digits) the operator lists in EXECUTOR_AUTO_LINK_PROVIDERS; an unset, empty or malformed setting turns it on for no provider. No surface shows it: The setting is read once at self-host start from the environment; the journeys start self-host with a fixed environment and cannot vary it per run.
 - `hosted-tool-call-log-writes-calls-together` in `apps/hosted/server/test/tool-call-log-batch.test.ts`: The tool calls a request logs while one of its log writes is under way wait and go together in the next write, at most the insert's row limit per write; every call is written exactly once and in order, gets the ID the write returned for it or none, and a call logged after the writes finish starts a new one. No surface shows it: Which calls share a write depends on when each finishes relative to a write in flight; the Activity list shows the same rows whether they were written one by one or together, so only the writer can show how they were grouped.
 - `hosted-tool-call-log-reports-dropped-writes` in `apps/hosted/server/test/tool-call-log-batch.test.ts`: A tool call log write that fails or outlasts its time limit ends its span as an error, logs an error naming why and how many rows it dropped, and counts those rows as dropped, without failing the tool call that logged them. No surface shows it: A dropped write leaves only a missing Activity row, which looks the same as a call that never happened; the span status, log and count are telemetry no surface returns, and a write cannot be made to time out from outside.
 - `index-only-storage-versions-change-no-tables` in `packages/sdk/test/storage-versions.test.ts`: A storage version built as index-only has exactly the tables of the version before it, or it is refused; only the index-only versions after the last table change are left for later. No surface shows it: A product runs only the storage history it ships, which is valid; a history with a wrong index-only version can only be built in a test.
@@ -441,6 +442,7 @@ The green result stands on 8 known defects. A test answers each one's smallest c
 - `sign-in.web-sign-in/passkey-sign-in` (works; cloud-web): journey `web-sign-in.passkey-cloud (cloud-web)`
 - `sign-in.web-sign-in/password-sign-in` (works; self-host-web): journey `web-sign-in.password-self-host (self-host-web)`
 - `sign-in.web-sign-in/sso-sign-in` (works; cloud-web, self-host-web): neither
+- `sign-in.web-sign-in/sso-only-sign-in` (refuses; self-host-web): neither
 - `sign-in.web-sign-in/cancelled-sign-in` (refuses; cloud-web): journey `web-sign-in.cancelled-cloud (cloud-web)`
 - `sign-in.web-sign-in/email-used-by-other-method` (refuses; cloud-web): neither
 - `sign-in.web-sign-in/sign-out` (works; cloud-web, self-host-web): journey `web-sign-in.sign-out-self-host (self-host-web)`

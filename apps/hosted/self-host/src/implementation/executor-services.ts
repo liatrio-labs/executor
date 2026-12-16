@@ -53,7 +53,10 @@ import {
   withExecutorAnalytics,
   pruneToolCallLog,
 } from "@executor-js/hosted-server";
-import { hostedResourceLifecycle } from "@executor-js/hosted-server/resource-lifecycle";
+import {
+  hostedResourceLifecycle,
+  parseAutoLinkProviders,
+} from "@executor-js/hosted-server/resource-lifecycle";
 import { hostedEventAuthority } from "@executor-js/hosted-server/events";
 import { deliverEvents } from "@executor-js/sdk/scheduling";
 import { markdownRefusals } from "@executor-js/sdk/markdown";
@@ -190,7 +193,11 @@ export const selfHostExecutorServices = <E, R, E1 = never, R1 = never, E2 = neve
         ),
         Effect.provide([SecureRandom.layerWebCrypto, Digest.layerWebCrypto]),
       );
-      yield* lifecycle.attach(executor, { requireVerifiedEmail: false });
+      // Liatrio fork: personal accounts of these providers link to every app that needs them.
+      const autoLinkProviders = parseAutoLinkProviders(
+        yield* Config.String("EXECUTOR_AUTO_LINK_PROVIDERS").pipe(Config.withDefault("")),
+      );
+      yield* lifecycle.attach(executor, { requireVerifiedEmail: false, autoLinkProviders });
       yield* Deferred.succeed(ready, executor);
       yield* Effect.forkScoped(deliverEvents(executor));
       const auth = yield* extension?.memberDeparted === undefined

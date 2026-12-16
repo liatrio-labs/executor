@@ -1068,6 +1068,13 @@ export const invariants = {
       "@executor-js/sdk/core",
     ],
   },
+  "hosted-auto-link-only-listed-providers": {
+    file: "apps/hosted/server/test/auto-link.test.ts",
+    rule: "Auto-linking is on only for the well-formed provider ids (prv_ and 64 hex digits) the operator lists in EXECUTOR_AUTO_LINK_PROVIDERS; an unset, empty or malformed setting turns it on for no provider.",
+    whyNoSurface:
+      "The setting is read once at self-host start from the environment; the journeys start self-host with a fixed environment and cannot vary it per run.",
+    imports: ["../src/implementation/auto-link.ts"],
+  },
   "hosted-tool-call-log-writes-calls-together": {
     file: "apps/hosted/server/test/tool-call-log-batch.test.ts",
     rule: "The tool calls a request logs while one of its log writes is under way wait and go together in the next write, at most the insert's row limit per write; every call is written exactly once and in order, gets the ID the write returned for it or none, and a call logged after the writes finish starts a new one.",
