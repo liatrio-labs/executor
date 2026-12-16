@@ -34,7 +34,8 @@ export const autoLinkUserAccount = (
     readonly account: Pick<Account, "id" | "provider" | "owner">;
     readonly organization: string;
     readonly user: string;
-    readonly except: AppId;
+    /** The app the member linked it for themselves, if any. */
+    readonly except?: AppId | undefined;
   },
 ) =>
   Effect.gen(function* () {
@@ -44,7 +45,7 @@ export const autoLinkUserAccount = (
       cross join lateral jsonb_each(coalesce(d.requirements::jsonb -> 'accounts', '{}'::jsonb)) r
       join hosted_app_access p on p.id = app.id and p.organization_id = ${input.organization}
       join member m on m."organizationId" = p.organization_id and m."userId" = ${input.user}
-      where app.owner = ${input.account.owner} and app.id <> ${input.except}
+      where app.owner = ${input.account.owner} and app.id <> ${input.except ?? ""}
         and r.value ->> 'provider' = ${input.account.provider}
         and coalesce(r.value ->> 'scope', 'user') = 'user'
         and ((p.audience = 'private' and p.creator_id = m."userId") or p.audience = 'everyone'

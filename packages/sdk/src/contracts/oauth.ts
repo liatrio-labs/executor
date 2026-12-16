@@ -467,6 +467,28 @@ export const FirstPartyOAuthClientId = Schema.String.check(
 export type FirstPartyOAuthClientId = typeof FirstPartyOAuthClientId.Type;
 
 /**
+ * Tokens the operator's own client already received outside a connection, such as at the host's
+ * own sign-in, saved as an account of `provider`. Host-only. With `account`, they become that
+ * account's new credential instead, as a reconnect would.
+ */
+export const FirstPartyGrantInput = Schema.Struct({
+  owner: OwnerId,
+  provider: ProviderId,
+  method: AuthMethodName,
+  firstParty: FirstPartyOAuthClientId,
+  /** The account to renew, when the same person signed in again. */
+  account: Schema.optional(AccountId),
+  label: Schema.optional(Schema.String),
+  accessToken: Schema.Redacted(Schema.NonEmptyString),
+  refreshToken: Schema.optional(Schema.Redacted(Schema.NonEmptyString)),
+  /** When the access token expires, in epoch milliseconds. */
+  expiresAt: Schema.optional(Schema.Number),
+  /** The scopes the token was granted, as the token response reported them. */
+  scopes: Schema.Array(Schema.String),
+});
+export type FirstPartyGrantInput = typeof FirstPartyGrantInput.Type;
+
+/**
  * An OAuth client the instance's operator provides, such as one-click Google sign-in. It is offered
  * for a provider method only when the method's authorization and token endpoints are exactly the
  * client's and the scopes it asks for are among `allowedScopes`; scopes the method only discovered

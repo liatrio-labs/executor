@@ -240,7 +240,7 @@ export const createExecutor = (
             Effect.withSpan("sdk.accounts.revocation"),
           ),
       },
-      managedAccounts: { add, replaceCredentials },
+      managedAccounts: { add, replaceCredentials, grantFirstParty: oauth.grantFirstParty },
       brokeredAccounts: oauth.brokeredAccounts,
       accountConnections: {
         ...connections,

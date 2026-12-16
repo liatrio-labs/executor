@@ -67,6 +67,7 @@ import {
   type OperatorScopeRefusal,
   type FirstPartyOAuthClient,
   type FirstPartyOAuthClientId,
+  type FirstPartyGrantInput,
   isFirstPartyAttempt,
   isFirstPartyGrant,
   OAuthClientId,
@@ -2406,6 +2407,117 @@ export const makeOAuth = (
       );
     });
 
+  /**
+   * Saves tokens the operator's own client received outside a connection, such as at the host's
+   * sign-in, as an account renewed with that client, the way a first-party sign-in through a
+   * connection would. The grant must hold only scopes the client may hold and every scope the
+   * method asks for, so the account works in every app that declares the provider.
+   */
+  const grantFirstParty = (input: FirstPartyGrantInput) =>
+    Effect.gen(function* () {
+      const provider = yield* storedProvider(input.provider);
+      const method = Object.hasOwn(provider.definition.auth, input.method)
+        ? provider.definition.auth[input.method]
+        : undefined;
+      if (method === undefined || method.type !== "oauth2" || method.grant === "client_credentials")
+        return yield* new AuthMethodInvalid({ provider: provider.id, method: input.method });
+      if (!firstPartyClients.has(input.firstParty)) return yield* failed("oauth_unavailable");
+      if (!grantAllowed(input.firstParty, input.scopes.join(" ")))
+        return yield* new OAuthCompletionFailed({
+          reason: "scope_exceeded",
+          cause: { stage: "exchange", field: "scope" },
+        });
+      const granted = new Set(input.scopes);
+      if ((method.scopes ?? []).some((scope) => !granted.has(scope)))
+        return yield* new OAuthCompletionFailed({
+          reason: "invalid_scope",
+          cause: { stage: "exchange", field: "scope" },
+        });
+      const issuedAt = yield* Clock.currentTimeMillis;
+      const fields = yield* project(method.response, {
+        access_token: Redacted.value(input.accessToken),
+        token_type: "Bearer",
+        scope: input.scopes.join(" "),
+        ...(input.expiresAt === undefined
+          ? {}
+          : { expires_in: Math.max(0, Math.floor((input.expiresAt - issuedAt) / 1000)) }),
+      }).pipe(Effect.mapError(() => failed("incompatible_response")));
+      const grantOf = (account: AccountId, generation: number) =>
+        decode(OAuthGrant, {
+          grant: "authorization_code",
+          firstParty: input.firstParty,
+          response: method.response,
+          fields,
+          ...(input.refreshToken === undefined
+            ? {}
+            : { refreshToken: Redacted.value(input.refreshToken) }),
+          ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+          generation,
+        }).pipe(Effect.flatMap((grant) => encrypt(account, grant)));
+      const id = input.account ?? AccountId.make(`acc_${yield* nextId}`);
+      const encryptedCredentials = yield* encrypt(id, fields);
+      return yield* transaction(db, (tx) =>
+        Effect.gen(function* () {
+          const existing =
+            input.account === undefined
+              ? undefined
+              : yield* lockedAccount(tx, { account: input.account, owner: input.owner });
+          if (
+            existing !== undefined &&
+            (existing.provider !== provider.id || existing.method !== input.method)
+          )
+            return yield* failed("account_unavailable");
+          const generation = existing === undefined ? 0 : existing.credentialGeneration + 1;
+          const saved =
+            existing ??
+            (yield* decode(Account, {
+              id,
+              provider: provider.id,
+              owner: input.owner,
+              label: input.label ?? (yield* defaultLabel(tx, input.owner, provider.id)),
+              description: null,
+              method: input.method,
+              createdAt: new Date(issuedAt),
+            }));
+          if (existing !== undefined) {
+            yield* query(() =>
+              tx.updateMany("accounts", {
+                where: (b) => b("id", "=", existing.id),
+                set: { encryptedCredentials, credentialGeneration: generation },
+              }),
+            );
+            yield* resumeWaitingSources(tx, existing.id);
+          } else {
+            yield* query(() =>
+              tx.create("accounts", { ...saved, encryptedCredentials, credentialGeneration: 0 }),
+            );
+            if (lifecycle) yield* lifecycle.accountCreated(saved);
+          }
+          const grant = {
+            encrypted: yield* grantOf(saved.id, generation),
+            status: `ready_${yield* nextId}`,
+            updatedAt: new Date(issuedAt),
+          };
+          yield* query(() =>
+            tx.upsert("oauthGrants", {
+              where: (b) => b("id", "=", saved.id),
+              create: { id: saved.id, ...grant },
+              update: grant,
+            }),
+          );
+          return yield* decode(Account, {
+            id: saved.id,
+            provider: saved.provider,
+            owner: saved.owner,
+            label: saved.label,
+            description: saved.description,
+            method: saved.method,
+            createdAt: saved.createdAt,
+          });
+        }),
+      );
+    }).pipe(Effect.withSpan("oauth.grantFirstParty"));
+
   const rejectConnectionClient = (
     account: AccountId,
     client: { readonly clientId: string | undefined; readonly issuer: string | undefined },
@@ -3291,6 +3403,7 @@ export const makeOAuth = (
     revocation,
     clients,
     connections: { oauthSetup, startOAuth, completeOAuth },
+    grantFirstParty,
     findOAuth,
     resolve: (account: StoredAccount, provider: ProviderDefinition) => resolve(account, provider),
     resolveSelected,

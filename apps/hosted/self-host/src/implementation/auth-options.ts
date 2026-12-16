@@ -28,6 +28,12 @@ const Sso = Schema.Struct({
   clientId: Schema.NonEmptyString,
   clientSecret: Schema.Redacted(Schema.NonEmptyString),
   allowedDomains: Schema.Array(Schema.NonEmptyString).check(Schema.isMinLength(1)),
+  /**
+   * Scopes sign-in asks for beyond openid, email and profile, so the sign-in's token can also be
+   * saved as the member's account for apps (SSO_EXTRA_SCOPES). With any, sign-in asks for offline
+   * access and consent, so the identity provider returns a refresh token.
+   */
+  extraScopes: Schema.Array(Schema.NonEmptyString),
 });
 
 export class SsoOnlyWithoutSso extends Schema.TaggedError<SsoOnlyWithoutSso>()(
@@ -119,6 +125,7 @@ export const selfHostAuthSettings = Effect.gen(function* () {
     clientId: Config.String("SSO_CLIENT_ID"),
     clientSecret: Config.Redacted("SSO_CLIENT_SECRET"),
     domains: Config.String("SSO_ALLOWED_DOMAINS"),
+    extraScopes: Config.String("SSO_EXTRA_SCOPES").pipe(Config.withDefault("")),
   });
   const sso = yield* Schema.decodeUnknownEffect(Sso)({
     ...configured,
@@ -127,6 +134,9 @@ export const selfHostAuthSettings = Effect.gen(function* () {
       .split(",")
       .map((domain) => domain.trim().toLowerCase())
       .filter(Boolean),
+    extraScopes: configured.extraScopes
+      .split(/[\s,]+/u)
+      .filter((scope) => scope !== "" && !["openid", "email", "profile"].includes(scope)),
   });
   return {
     ...base,
@@ -210,7 +220,10 @@ export const selfHostAuthOptions = (
                   clientId: settings.sso.clientId,
                   clientSecret: Redacted.value(settings.sso.clientSecret),
                   requireIdTokenVerification: true,
-                  scopes: ["openid", "email", "profile"],
+                  scopes: ["openid", "email", "profile", ...settings.sso.extraScopes],
+                  ...(settings.sso.extraScopes.length === 0
+                    ? {}
+                    : { accessType: "offline", prompt: "consent" as const }),
                 },
               ],
       }),

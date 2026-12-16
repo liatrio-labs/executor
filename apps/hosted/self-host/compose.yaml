@@ -19,6 +19,16 @@ services:
       # Comma-separated provider ids (prv_...). A member's account of a listed provider links itself
       # to every other app they may use that needs that provider. Empty: nothing links itself.
       EXECUTOR_AUTO_LINK_PROVIDERS: ${EXECUTOR_AUTO_LINK_PROVIDERS:-}
+      # Space- or comma-separated scopes SSO sign-in asks for beyond openid, email and profile. With
+      # any, sign-in asks for offline access and consent. See the README's "account from sign-in".
+      SSO_EXTRA_SCOPES: ${SSO_EXTRA_SCOPES:-}
+      # Comma-separated provider ids (prv_...) a member's SSO sign-in also becomes an account of.
+      EXECUTOR_SIGN_IN_ACCOUNT_PROVIDERS: ${EXECUTOR_SIGN_IN_ACCOUNT_PROVIDERS:-}
+      # Executor for Google run with your own client. For an account from sign-in, use the SSO client.
+      EXECUTOR_OAUTH_GOOGLE_CLIENT_ID: ${EXECUTOR_OAUTH_GOOGLE_CLIENT_ID:-}
+      EXECUTOR_OAUTH_GOOGLE_CLIENT_SECRET: ${EXECUTOR_OAUTH_GOOGLE_CLIENT_SECRET:-}
+      # Scopes your own Google client may hold beyond Executor's list, such as analytics.readonly.
+      EXECUTOR_OAUTH_GOOGLE_EXTRA_SCOPES: ${EXECUTOR_OAUTH_GOOGLE_EXTRA_SCOPES:-}
       EXECUTOR_ENCRYPTION_KEY:
       # OAuth transport exceptions are explicit and parsed at startup.
       EXECUTOR_URL_ALLOW_LOOPBACK_HTTP:
