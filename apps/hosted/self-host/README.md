@@ -362,6 +362,16 @@ them: each start then logs what they would change and writes nothing.
 
 Optional OIDC SSO and observability settings are listed in [compose.yaml](compose.yaml).
 
+### Link one account to every app that needs it
+
+Set `EXECUTOR_AUTO_LINK_PROVIDERS` to a comma-separated list of provider ids (`prv_` and 64 hex
+digits; an app's Accounts tab and `apps.get` show them). When a member connects an account of a
+listed provider for one app, Executor links the same account for that member in every other app
+they may use whose `user` requirement needs that provider and which they have not linked yet.
+Linking gives an app the member's credential, so list only providers whose apps you trust with it.
+It never replaces a link a member made, and it does not link app (shared) accounts. Unset, nothing
+links itself.
+
 ## Diagnose startup
 
 ```sh

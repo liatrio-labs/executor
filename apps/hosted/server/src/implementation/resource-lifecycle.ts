@@ -18,6 +18,8 @@ import { OrganizationId } from "../contracts/organization.ts";
 import type { AppAudience } from "../contracts/resource-access.ts";
 import { ScheduleWakeup } from "../contracts/schedules.ts";
 
+import { autoLinkUserAccount } from "./auto-link.ts";
+export { parseAutoLinkProviders } from "./auto-link.ts";
 import { requireGroupSharing } from "./group-sharing.ts";
 import {
   addLink,
@@ -153,7 +155,11 @@ const passedEvery = (
 const noRows = "'[]'::text";
 
 export const hostedResourceLifecycle = Effect.gen(function* () {
-  const created: { executor?: Executor; requireVerifiedEmail?: boolean | undefined } = {};
+  const created: {
+    executor?: Executor;
+    requireVerifiedEmail?: boolean | undefined;
+    autoLinkProviders?: ReadonlySet<string> | undefined;
+  } = {};
   const executor = Effect.suspend(() =>
     created.executor === undefined
       ? Effect.fail(new StorageError())
@@ -528,6 +534,13 @@ export const hostedResourceLifecycle = Effect.gen(function* () {
             subject: input.scope === "app" ? null : user,
             linkedBy: user,
           }).pipe(Effect.mapError(() => new StorageError()));
+          if (input.scope === "user" && created.autoLinkProviders?.has(input.account.provider))
+            yield* autoLinkUserAccount(sql, sources, {
+              account: input.account,
+              organization,
+              user,
+              except: input.app,
+            }).pipe(Effect.mapError(() => new StorageError()));
         }).pipe(
           Effect.catchTags({
             SqlError: () => new StorageError(),
@@ -539,10 +552,18 @@ export const hostedResourceLifecycle = Effect.gen(function* () {
   });
   return {
     hooks,
-    attach: (instance: Executor, options?: { readonly requireVerifiedEmail?: boolean }) =>
+    attach: (
+      instance: Executor,
+      options?: {
+        readonly requireVerifiedEmail?: boolean;
+        /** Provider ids whose personal accounts link to every app that needs them (auto-link.ts). */
+        readonly autoLinkProviders?: ReadonlySet<string>;
+      },
+    ) =>
       Effect.sync(() => {
         created.executor = instance;
         created.requireVerifiedEmail = options?.requireVerifiedEmail;
+        created.autoLinkProviders = options?.autoLinkProviders;
       }),
   };
 });

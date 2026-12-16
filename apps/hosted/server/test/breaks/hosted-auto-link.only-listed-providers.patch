@@ -1,0 +1,13 @@
+diff --git a/apps/hosted/server/src/implementation/auto-link.ts b/apps/hosted/server/src/implementation/auto-link.ts
+index 6a9cd1d..1839d01 100644
+--- a/apps/hosted/server/src/implementation/auto-link.ts
++++ b/apps/hosted/server/src/implementation/auto-link.ts
+@@ -17,7 +17,7 @@ export const parseAutoLinkProviders = (value: string | undefined): ReadonlySet<s
+     (value ?? "")
+       .split(",")
+       .map((entry) => entry.trim())
+-      .filter((entry) => /^prv_[0-9a-f]{64}$/.test(entry)),
++      .filter((entry) => entry !== ""),
+   );
+ 
+ const Candidate = Schema.Struct({ app: Schema.String, requirement: Schema.String });

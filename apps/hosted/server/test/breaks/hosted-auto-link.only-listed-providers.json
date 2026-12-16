@@ -1,0 +1,4 @@
+{
+  "fails": "assertion",
+  "why": "If any entry is accepted, a provider name or a typo turns auto-linking on for providers the operator never chose, and members' credentials reach apps they never linked."
+}

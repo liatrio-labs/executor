@@ -16,6 +16,9 @@ services:
       SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}
       SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:-}
       SSO_ALLOWED_DOMAINS: ${SSO_ALLOWED_DOMAINS:-}
+      # Comma-separated provider ids (prv_...). A member's account of a listed provider links itself
+      # to every other app they may use that needs that provider. Empty: nothing links itself.
+      EXECUTOR_AUTO_LINK_PROVIDERS: ${EXECUTOR_AUTO_LINK_PROVIDERS:-}
       EXECUTOR_ENCRYPTION_KEY:
       # OAuth transport exceptions are explicit and parsed at startup.
       EXECUTOR_URL_ALLOW_LOOPBACK_HTTP:
