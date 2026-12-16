@@ -242,14 +242,14 @@ function SsoOnlyLogin({
   const accent = page.accent === null ? undefined : { backgroundColor: page.accent, color: "#fff" };
   return (
     <main className="auth-page flex flex-col min-h-dvh items-center justify-center p-[24px] bg-muted/40">
-      <section className="auth-form w-full max-w-95 flex flex-col gap-6 rounded-xl border border-border bg-background p-8 shadow-sm max-[480px]:border-0 max-[480px]:shadow-none max-[480px]:bg-transparent max-[480px]:p-2">
+      <section className="auth-form w-full max-w-95 flex flex-col items-center text-center gap-6 rounded-xl border border-border bg-background p-8 shadow-sm max-[480px]:border-0 max-[480px]:shadow-none max-[480px]:bg-transparent max-[480px]:p-2">
         {page.logo === null ? (
-          <div className="wordmark flex items-center gap-2 h-8 font-mono text-[15px] font-medium [&_img]:w-5.25 [&_img]:h-5.25">
+          <div className="wordmark flex items-center justify-center gap-2 h-8 font-mono text-[15px] font-medium [&_img]:w-5.25 [&_img]:h-5.25">
             <img src="/favicon.png" alt="" />
             executor
           </div>
         ) : (
-          <div className="h-10 flex items-center [&_img]:h-10 [&_img]:w-auto [&_img]:max-w-full">
+          <div className="h-10 flex items-center justify-center [&_img]:h-10 [&_img]:w-auto [&_img]:max-w-full">
             <img
               src={page.logo}
               alt=""
@@ -287,10 +287,6 @@ function SsoOnlyLogin({
             {error}
           </p>
         )}
-        <LoginLegalFooter
-          privacyUrl="https://executor.sh/privacy"
-          termsUrl="https://executor.sh/terms"
-        />
       </section>
     </main>
   );
